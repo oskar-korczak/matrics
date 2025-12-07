@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { sceneState, weaponState, gameState } from '../state.js';
-import { WEAPONS, DEFAULT_WEAPON, WEAPON_SWITCH_DURATION } from '../constants.js';
+import { sceneState, weaponState, gameState, inputState } from '../state.js';
+import { WEAPONS, DEFAULT_WEAPON, WEAPON_SWITCH_DURATION, ADS } from '../constants.js';
 
 function createPistolModel() {
     const group = new THREE.Group();
@@ -203,4 +203,77 @@ export function showCurrentWeapon() {
     if (weaponState.weapons[weaponState.currentWeaponId]) {
         weaponState.weapons[weaponState.currentWeaponId].visible = true;
     }
+}
+
+export function isAiming() {
+    return inputState.isAiming;
+}
+
+export function startADS() {
+    if (weaponState.isSwitching || gameState.isDead) return;
+    if (inputState.isAiming) return;
+
+    inputState.isAiming = true;
+    animateToADS();
+}
+
+export function stopADS() {
+    if (!inputState.isAiming) return;
+
+    inputState.isAiming = false;
+    animateFromADS();
+}
+
+function animateToADS() {
+    const weapon = getCurrentWeapon();
+    const mesh = weaponState.weapons[weaponState.currentWeaponId];
+    const startPos = { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z };
+    const endPos = weapon.adsPosition;
+
+    weaponState.isTransitioningADS = true;
+    const startTime = Date.now();
+
+    function animate() {
+        const elapsed = Date.now() - startTime;
+        const t = Math.min(elapsed / ADS.TRANSITION_MS, 1);
+        const eased = t * (2 - t);
+
+        mesh.position.x = startPos.x + (endPos.x - startPos.x) * eased;
+        mesh.position.y = startPos.y + (endPos.y - startPos.y) * eased;
+        mesh.position.z = startPos.z + (endPos.z - startPos.z) * eased;
+
+        if (t < 1 && inputState.isAiming) {
+            requestAnimationFrame(animate);
+        } else {
+            weaponState.isTransitioningADS = false;
+        }
+    }
+    animate();
+}
+
+function animateFromADS() {
+    const weapon = getCurrentWeapon();
+    const mesh = weaponState.weapons[weaponState.currentWeaponId];
+    const startPos = { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z };
+    const endPos = weapon.position;
+
+    weaponState.isTransitioningADS = true;
+    const startTime = Date.now();
+
+    function animate() {
+        const elapsed = Date.now() - startTime;
+        const t = Math.min(elapsed / ADS.TRANSITION_MS, 1);
+        const eased = t * (2 - t);
+
+        mesh.position.x = startPos.x + (endPos.x - startPos.x) * eased;
+        mesh.position.y = startPos.y + (endPos.y - startPos.y) * eased;
+        mesh.position.z = startPos.z + (endPos.z - startPos.z) * eased;
+
+        if (t < 1 && !inputState.isAiming) {
+            requestAnimationFrame(animate);
+        } else {
+            weaponState.isTransitioningADS = false;
+        }
+    }
+    animate();
 }

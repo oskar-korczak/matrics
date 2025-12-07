@@ -1,6 +1,6 @@
 import { sceneState, gameState, networkState } from '../state.js';
 import { onKeyDown, onKeyUp } from './keyboard.js';
-import { onMouseMove, onMouseDown } from './mouse.js';
+import { onMouseMove, onMouseDown, onMouseUp } from './mouse.js';
 import { showClickToPlayOverlay, hideClickToPlayOverlay } from '../ui/overlay.js';
 import { startInlineEdit, saveInlineEdit, cancelInlineEdit } from '../ui/username.js';
 import { connectToServer } from '../networking/socket.js';
@@ -8,6 +8,7 @@ import { connectToServer } from '../networking/socket.js';
 export function setupControls() {
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     sceneState.renderer.domElement.addEventListener('click', () => {
         sceneState.renderer.domElement.requestPointerLock();
@@ -17,10 +18,12 @@ export function setupControls() {
         if (document.pointerLockElement === sceneState.renderer.domElement) {
             document.addEventListener('mousemove', onMouseMove);
             document.addEventListener('mousedown', onMouseDown);
+            document.addEventListener('mouseup', onMouseUp);
             hideClickToPlayOverlay();
         } else {
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mousedown', onMouseDown);
+            document.removeEventListener('mouseup', onMouseUp);
             if (gameState.gameStarted) {
                 showClickToPlayOverlay();
             }

@@ -1,10 +1,60 @@
 import * as THREE from 'three';
-import { sceneState, entityState, gameState, networkState } from '../state.js';
+import { sceneState, entityState, gameState, networkState, inputState, crosshairState } from '../state.js';
 import { createBullet } from './bullets.js';
-import { getCurrentWeapon, canFire, recordFire, triggerRecoil } from './weapon.js';
+import { getCurrentWeapon, canFire, recordFire, triggerRecoil, isAiming } from './weapon.js';
+import { ACCURACY } from '../constants.js';
+import { triggerShootExpand } from '../ui/crosshair.js';
 
 const raycaster = new THREE.Raycaster();
 const shootDirection = new THREE.Vector3();
+const tempVec = new THREE.Vector3();
+const perpX = new THREE.Vector3();
+const perpY = new THREE.Vector3();
+
+function calculateSpread() {
+    let spread = ACCURACY.BASE_SPREAD;
+    const weapon = getCurrentWeapon();
+
+    const isMoving = inputState.moveForward || inputState.moveBackward ||
+                     inputState.moveLeft || inputState.moveRight;
+
+    if (!inputState.isGrounded) {
+        spread *= ACCURACY.JUMPING_MULTIPLIER;
+    } else if (isMoving) {
+        spread *= ACCURACY.WALKING_MULTIPLIER;
+    }
+
+    if (isAiming()) {
+        spread *= ACCURACY.ADS_MULTIPLIER;
+    }
+
+    spread *= weapon.spreadMultiplier;
+    spread += crosshairState.shootBloom;
+
+    return spread;
+}
+
+function applySpread(direction, spread) {
+    if (spread <= 0) return;
+
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * spread;
+
+    tempVec.set(0, 1, 0);
+    if (Math.abs(direction.dot(tempVec)) > 0.9) {
+        tempVec.set(1, 0, 0);
+    }
+
+    perpX.crossVectors(direction, tempVec).normalize();
+    perpY.crossVectors(direction, perpX).normalize();
+
+    const offsetX = Math.cos(theta) * Math.sin(phi);
+    const offsetY = Math.sin(theta) * Math.sin(phi);
+
+    direction.addScaledVector(perpX, offsetX);
+    direction.addScaledVector(perpY, offsetY);
+    direction.normalize();
+}
 
 export function shoot() {
     if (gameState.isDead || gameState.consoleOpen) return;
@@ -15,9 +65,15 @@ export function shoot() {
 
     sceneState.camera.getWorldDirection(shootDirection);
 
+    const spread = calculateSpread();
+    applySpread(shootDirection, spread);
+
+    crosshairState.shootBloom += ACCURACY.SHOOT_BLOOM;
+    triggerShootExpand();
+
     const bulletOrigin = new THREE.Vector3();
     sceneState.camera.getWorldPosition(bulletOrigin);
-    createBullet(bulletOrigin, shootDirection, weapon.bulletColor, weapon.bulletSpeed);
+    createBullet(bulletOrigin, shootDirection.clone(), weapon.bulletColor, weapon.bulletSpeed);
 
     raycaster.set(sceneState.camera.position, shootDirection);
 

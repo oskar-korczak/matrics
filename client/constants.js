@@ -38,7 +38,9 @@ export const WEAPONS = {
         position: { x: 0.25, y: -0.25, z: -0.4 },
         rotationY: -0.1,
         bulletSpeed: 1.8,
-        bulletColor: 0xFFFF00
+        bulletColor: 0xFFFF00,
+        spreadMultiplier: 1.0,
+        adsPosition: { x: 0, y: -0.15, z: -0.35 }
     },
     rifle: {
         id: 'rifle',
@@ -51,7 +53,9 @@ export const WEAPONS = {
         position: { x: 0.3, y: -0.3, z: -0.5 },
         rotationY: -0.1,
         bulletSpeed: 2.0,
-        bulletColor: 0x00FFFF
+        bulletColor: 0x00FFFF,
+        spreadMultiplier: 0.7,
+        adsPosition: { x: 0, y: -0.12, z: -0.45 }
     }
 };
 
@@ -84,4 +88,30 @@ export const LABEL = {
     MAX_SCALE: 1.5,
     FADE_START_DISTANCE: 30,
     FADE_END_DISTANCE: 50
+};
+
+export const ACCURACY = {
+    BASE_SPREAD: 0.015,
+    WALKING_MULTIPLIER: 2.5,
+    JUMPING_MULTIPLIER: 4.0,
+    ADS_MULTIPLIER: 0.25,
+    SHOOT_BLOOM: 0.008,
+    BLOOM_DECAY: 0.02
+};
+
+export const CROSSHAIR = {
+    LINE_LENGTH: 10,
+    LINE_THICKNESS: 2,
+    GAP_BASE: 6,
+    GAP_WALKING: 14,
+    GAP_JUMPING: 22,
+    GAP_MAX: 30,
+    SHOOT_EXPAND: 8,
+    TRANSITION_SPEED: 0.15,
+    COLOR: 'rgba(0, 255, 0, 0.9)'
+};
+
+export const ADS = {
+    SPEED_MULTIPLIER: 0.75,
+    TRANSITION_MS: 150
 };

@@ -23,7 +23,8 @@ export const inputState = {
     pitch: 0,
     yaw: 0,
     velocityY: 0,
-    isGrounded: true
+    isGrounded: true,
+    isAiming: false
 };
 
 export const sceneState = {
@@ -60,7 +61,14 @@ export const weaponState = {
     previousWeaponId: null,
     lastFireTime: 0,
     weapons: {},
-    isSwitching: false
+    isSwitching: false,
+    isTransitioningADS: false
+};
+
+export const crosshairState = {
+    currentGap: 6,
+    targetGap: 6,
+    shootBloom: 0
 };
 
 export function resetGameState() {

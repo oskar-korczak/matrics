@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { sceneState, inputState, networkState, gameState } from '../state.js';
-import { MOVE_SPEED, GRAVITY, EYE_HEIGHT } from '../constants.js';
+import { MOVE_SPEED, GRAVITY, EYE_HEIGHT, ADS } from '../constants.js';
 import { checkCollision } from '../map/collision.js';
+import { isAiming } from '../combat/weapon.js';
 
 export function updateMovement() {
     if (gameState.isDead) {
@@ -21,21 +22,23 @@ export function updateMovement() {
     let newX = sceneState.camera.position.x;
     let newZ = sceneState.camera.position.z;
 
+    const speed = isAiming() ? MOVE_SPEED * ADS.SPEED_MULTIPLIER : MOVE_SPEED;
+
     if (inputState.moveForward) {
-        newX -= direction.x * MOVE_SPEED;
-        newZ -= direction.z * MOVE_SPEED;
+        newX -= direction.x * speed;
+        newZ -= direction.z * speed;
     }
     if (inputState.moveBackward) {
-        newX += direction.x * MOVE_SPEED;
-        newZ += direction.z * MOVE_SPEED;
+        newX += direction.x * speed;
+        newZ += direction.z * speed;
     }
     if (inputState.moveLeft) {
-        newX -= right.x * MOVE_SPEED;
-        newZ -= right.z * MOVE_SPEED;
+        newX -= right.x * speed;
+        newZ -= right.z * speed;
     }
     if (inputState.moveRight) {
-        newX += right.x * MOVE_SPEED;
-        newZ += right.z * MOVE_SPEED;
+        newX += right.x * speed;
+        newZ += right.z * speed;
     }
 
     if (!checkCollision(newX, sceneState.camera.position.z)) {
